@@ -1,0 +1,55 @@
+/* ---------------------------
+   ---- DRARCHY - WLOGOUT ----
+   --------------------------- */
+
+@import url("colors.css");
+@import url("buttons.css");
+
+/* General */
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    box-shadow: none;
+}
+
+/* Fullscreen background */
+window {
+    background-color: alpha(@background, 0.75);
+}
+
+/* Buttons */
+button {
+    background-color: @surface_transparent;
+    color: @text;
+
+    border: 2px solid @border_inactive;
+    border-radius: 18px;
+
+    margin: 10px;
+    padding: 20px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    background-repeat: no-repeat;
+    background-position: center 35%;
+    background-size: 25%;
+
+    transition: all 200ms ease;
+}
+
+/* Hover and focus */
+button:hover,
+button:focus {
+    background-color: @surface_alt_transparent;
+
+    border-color: @primary;
+    color: @primary;
+
+    outline-style: none;
+}
+
+/* Click */
+button:active {
+    background-color: @primary;
+    color: @background;
+}

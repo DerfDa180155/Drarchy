@@ -1,0 +1,81 @@
+/* -----------------------------------
+   ---- DRARCHY - WLOGOUT BUTTONS ----
+   ----------------------------------- */
+
+/* Lock */
+#lock {
+    background-image: image(
+        url("/usr/share/wlogout/icons/lock.png"),
+        url("/usr/local/share/wlogout/icons/lock.png")
+    );
+}
+
+#lock:hover,
+#lock:focus {
+    border-color: @primary;
+    color: @primary;
+}
+
+/* Logout */
+#logout {
+    background-image: image(
+        url("/usr/share/wlogout/icons/logout.png"),
+        url("/usr/local/share/wlogout/icons/logout.png")
+    );
+}
+
+#logout:hover,
+#logout:focus {
+    border-color: @secondary;
+    color: @secondary;
+}
+
+/* Suspend */
+#suspend {
+    background-image: image(
+        url("/usr/share/wlogout/icons/suspend.png"),
+        url("/usr/local/share/wlogout/icons/suspend.png")
+    );
+}
+
+#suspend:hover,
+#suspend:focus {
+    border-color: @primary;
+    color: @primary;
+}
+
+/* Hibernate */
+#hibernate {
+    background-image: image(
+        url("/usr/share/wlogout/icons/hibernate.png"),
+        url("/usr/local/share/wlogout/icons/hibernate.png")
+    );
+}
+
+/* Reboot */
+#reboot {
+    background-image: image(
+        url("/usr/share/wlogout/icons/reboot.png"),
+        url("/usr/local/share/wlogout/icons/reboot.png")
+    );
+}
+
+#reboot:hover,
+#reboot:focus {
+    border-color: @warning;
+    color: @warning;
+}
+
+/* Shutdown */
+#shutdown {
+    background-image: image(
+        url("/usr/share/wlogout/icons/shutdown.png"),
+        url("/usr/local/share/wlogout/icons/shutdown.png")
+    );
+}
+
+#shutdown:hover,
+#shutdown:focus {
+    border-color: @error;
+    color: @error;
+}
