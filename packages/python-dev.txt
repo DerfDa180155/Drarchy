@@ -1,0 +1,8 @@
+python-pip
+python-build
+python-installer
+python-hatchling
+python-pytest
+python-pytest-qt
+ruff
+

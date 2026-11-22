@@ -1,0 +1,7 @@
+python
+pyside6
+python-tomlkit
+python-platformdirs
+python-psutil
+python-dbus-next
+
