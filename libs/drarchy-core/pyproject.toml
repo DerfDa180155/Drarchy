@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Shared, GUI-independent core services for Drarchy applications"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "GPL-3.0-or-later" }
+license = { text = "MIT" }
 authors = [{ name = "Drarchy" }]
 dependencies = [
     "platformdirs>=4.0",
@@ -24,9 +24,12 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = [
+    "build>=1.2",
     "pytest>=8.0",
     "ruff>=0.8",
 ]
+
+[tool.hatch.build.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/drarchy_core"]

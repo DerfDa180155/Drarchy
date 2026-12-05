@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -24,12 +25,24 @@ class AtomicWriteError(FileOperationError):
     """An atomic write failed before the destination could be replaced."""
 
 
+class FileCommitError(FileOperationError):
+    """The destination was published but post-commit synchronization failed."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        super().__init__(f"Changes to {path} were published but could not be synchronized")
+
+
 class UnsafePathError(FileOperationError):
     """An operation was refused because a path could damage a symbolic link."""
 
 
 class BackupError(DrarchyError):
     """A backup could not be created, inspected, or restored."""
+
+
+class BackupCommitError(BackupError):
+    """A restore was published but post-commit synchronization failed."""
 
 
 class ConfigError(DrarchyError):
@@ -42,6 +55,14 @@ class ConfigParseError(ConfigError):
 
 class ConfigValidationError(ConfigError):
     """A configuration value does not satisfy the settings schema."""
+
+
+class ConfigConflictError(ConfigError):
+    """An external write changed the settings during a transaction."""
+
+
+class ConfigCommitError(ConfigError):
+    """Settings were published but post-commit synchronization failed."""
 
 
 class ThemeError(DrarchyError):
@@ -60,15 +81,16 @@ class CommandError(DrarchyError):
     """Base class for command execution errors."""
 
 
+class CommandDecodeError(CommandError):
+    """Command output could not be decoded as UTF-8."""
+
+
 class CommandExecutionError(CommandError):
     """A command completed with a non-zero exit status."""
 
     def __init__(self, result: CommandResult) -> None:
         self.result = result
-        super().__init__(
-            f"Command {result.args!r} exited with status {result.returncode}: "
-            f"{result.stderr.strip() or 'no error output'}"
-        )
+        super().__init__(f"Command exited with status {result.returncode}")
 
 
 class CommandTimeoutError(CommandError):
@@ -77,4 +99,4 @@ class CommandTimeoutError(CommandError):
     def __init__(self, args: tuple[str, ...], timeout: float | None) -> None:
         self.args_list = args
         self.timeout = timeout
-        super().__init__(f"Command {args!r} timed out after {timeout} seconds")
+        super().__init__(f"Command timed out after {timeout} seconds")

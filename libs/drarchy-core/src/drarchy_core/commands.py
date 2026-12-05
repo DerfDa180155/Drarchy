@@ -10,7 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic
 
-from drarchy_core.exceptions import CommandError, CommandExecutionError, CommandTimeoutError
+from drarchy_core.exceptions import (
+    CommandDecodeError,
+    CommandError,
+    CommandExecutionError,
+    CommandTimeoutError,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -49,15 +54,15 @@ class CommandRunner:
         if isinstance(args, (str, bytes)) or not args:
             raise ValueError("args must be a non-empty sequence, not a shell string")
         normalized = tuple(os.fspath(argument) for argument in args)
-        if any(not argument for argument in normalized):
-            raise ValueError("command arguments must not be empty")
+        if not normalized[0]:
+            raise ValueError("the program name must not be empty")
 
         command_env = None
         if env is not None:
             command_env = os.environ.copy()
             command_env.update(env)
 
-        LOGGER.debug("Running command: %r", normalized)
+        LOGGER.debug("Starting subprocess")
         started = monotonic()
         try:
             completed = subprocess.run(
@@ -66,15 +71,20 @@ class CommandRunner:
                 env=command_env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 timeout=timeout,
                 check=False,
                 shell=False,
             )
-        except subprocess.TimeoutExpired as error:
-            LOGGER.warning("Command timed out: %r", normalized)
-            raise CommandTimeoutError(normalized, timeout) from error
+        except subprocess.TimeoutExpired:
+            LOGGER.warning("Subprocess timed out")
+            raise CommandTimeoutError(normalized, timeout) from None
+        except UnicodeDecodeError:
+            raise CommandDecodeError("Could not decode subprocess output as UTF-8") from None
         except OSError as error:
-            raise CommandError(f"Could not start command {normalized!r}: {error}") from error
+            raise CommandError(f"Could not start subprocess (OS error {error.errno})") from None
+        except ValueError:
+            raise CommandError("Could not start subprocess with the supplied arguments") from None
 
         result = CommandResult(
             args=normalized,
@@ -85,9 +95,8 @@ class CommandRunner:
         )
         LOGGER.log(
             logging.DEBUG if result.succeeded else logging.WARNING,
-            "Command exited with status %d: %r",
+            "Subprocess exited with status %d",
             result.returncode,
-            normalized,
         )
         if check and not result.succeeded:
             raise CommandExecutionError(result)

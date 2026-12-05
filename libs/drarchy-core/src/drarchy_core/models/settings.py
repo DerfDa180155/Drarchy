@@ -126,7 +126,7 @@ class Settings:
         """Validate known settings and construct an immutable model."""
 
         schema_version = mapping.get("schema_version", 1)
-        if isinstance(schema_version, bool) or schema_version != 1:
+        if type(schema_version) is not int or schema_version != 1:
             raise ConfigValidationError("Setting 'schema_version' must be integer 1")
 
         appearance = _section(mapping, "appearance")

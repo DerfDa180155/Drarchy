@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -78,7 +78,7 @@ class ThemeColors:
 
 @dataclass(frozen=True, slots=True)
 class ThemeFonts:
-    """Font families and common point sizes."""
+    """Font families and common sizes in logical pixels."""
 
     ui: str
     mono: str
@@ -142,6 +142,80 @@ class ThemeWallpaper:
     file: str | None
 
 
+_TOKEN_MODELS = {
+    "colors": ThemeColors,
+    "fonts": ThemeFonts,
+    "ui": ThemeUI,
+    "spacing": ThemeSpacing,
+    "window": ThemeWindow,
+    "effects": ThemeEffects,
+    "wallpaper": ThemeWallpaper,
+}
+
+
+def parse_hex_color(color: str) -> tuple[int, int, int, int]:
+    """Return RGBA channels from #RRGGBB or #RRGGBBAA, with opaque RGB by default."""
+    if not isinstance(color, str) or not _COLOR.fullmatch(color):
+        raise ThemeValidationError("Color must use #RRGGBB or #RRGGBBAA")
+    return (
+        int(color[1:3], 16),
+        int(color[3:5], 16),
+        int(color[5:7], 16),
+        int(color[7:9], 16) if len(color) == 9 else 255,
+    )
+
+
+def _token(section: str, data: Mapping[str, Any], key: str) -> Any:
+    path = f"{section}.{key}"
+    if section == "colors":
+        value = _text(data, key, path)
+        if not _COLOR.fullmatch(value):
+            raise ThemeValidationError(f"Theme color {path!r} must use #RRGGBB or #RRGGBBAA")
+        return value
+    if section == "wallpaper" and data.get(key) is None:
+        return None
+    if section == "wallpaper" or (section == "fonts" and key in {"ui", "mono"}):
+        return _text(data, key, path)
+    if section == "effects" and key in {"animations", "blur", "shadow"}:
+        return _bool(data, key, path)
+    if section == "window" and key.endswith("_opacity"):
+        opacity = _number(data, key, path)
+        if not 0.0 <= opacity <= 1.0:
+            raise ThemeValidationError(f"Theme value {path!r} must be between 0 and 1")
+        return opacity
+    positive = section == "fonts" or (section == "ui" and key not in {"radius", "border_width"})
+    return _int(data, key, path, minimum=int(positive))
+
+
+def _tokens(data: Mapping[str, Any], section: str) -> dict[str, Any]:
+    table = _table(data, section)
+    return {
+        field.name: _token(section, table, field.name) for field in fields(_TOKEN_MODELS[section])
+    }
+
+
+def validate_override_changes(previous: object, current: object) -> None:
+    """Validate newly supplied token values without disturbing existing overrides."""
+    if type(previous) is type(current) and repr(previous) == repr(current):
+        return
+    if not isinstance(current, Mapping):
+        raise ThemeValidationError("Setting 'appearance.overrides' must be a table")
+    before = previous if isinstance(previous, Mapping) else {}
+    for section, model in _TOKEN_MODELS.items():
+        if section not in current:
+            continue
+        new = current[section]
+        old = before.get(section)
+        if type(old) is type(new) and repr(old) == repr(new):
+            continue
+        table = _table(current, section)
+        old = old if isinstance(old, Mapping) else {}
+        for field in fields(model):
+            key = field.name
+            if key in table and (key not in old or repr(old[key]) != repr(table[key])):
+                _token(section, table, key)
+
+
 @dataclass(frozen=True, slots=True)
 class Theme:
     """A complete, validated Drarchy theme."""
@@ -162,54 +236,10 @@ class Theme:
         """Validate a TOML-compatible mapping and construct a theme."""
 
         schema_version = data.get("schema_version")
-        if isinstance(schema_version, bool) or schema_version != 1:
+        if type(schema_version) is not int or schema_version != 1:
             raise ThemeValidationError("Theme 'schema_version' must be integer 1")
 
         meta = _table(data, "meta")
-        colors = _table(data, "colors")
-        fonts = _table(data, "fonts")
-        ui = _table(data, "ui")
-        spacing = _table(data, "spacing")
-        window = _table(data, "window")
-        effects = _table(data, "effects")
-        wallpaper = _table(data, "wallpaper")
-
-        color_values: dict[str, str] = {}
-        for key in (
-            "background",
-            "surface",
-            "surface_alt",
-            "primary",
-            "secondary",
-            "text",
-            "text_muted",
-            "border_active",
-            "border_inactive",
-            "success",
-            "warning",
-            "error",
-        ):
-            value = _text(colors, key, f"colors.{key}")
-            if not _COLOR.fullmatch(value):
-                raise ThemeValidationError(
-                    f"Theme color 'colors.{key}' must use #RRGGBB or #RRGGBBAA"
-                )
-            color_values[key] = value
-
-        active_opacity = _number(window, "active_opacity", "window.active_opacity")
-        inactive_opacity = _number(window, "inactive_opacity", "window.inactive_opacity")
-        for path, value in (
-            ("window.active_opacity", active_opacity),
-            ("window.inactive_opacity", inactive_opacity),
-        ):
-            if not 0.0 <= value <= 1.0:
-                raise ThemeValidationError(f"Theme value {path!r} must be between 0 and 1")
-
-        wallpaper_file = wallpaper.get("file")
-        if wallpaper_file is not None and (
-            not isinstance(wallpaper_file, str) or not wallpaper_file.strip()
-        ):
-            raise ThemeValidationError("Theme value 'wallpaper.file' must be a non-empty string")
 
         return cls(
             schema_version=1,
@@ -219,45 +249,13 @@ class Theme:
                 author=_text(meta, "author", "meta.author"),
                 variant=_text(meta, "variant", "meta.variant"),
             ),
-            colors=ThemeColors(**color_values),
-            fonts=ThemeFonts(
-                ui=_text(fonts, "ui", "fonts.ui"),
-                mono=_text(fonts, "mono", "fonts.mono"),
-                ui_size=_int(fonts, "ui_size", "fonts.ui_size", minimum=1),
-                small_size=_int(fonts, "small_size", "fonts.small_size", minimum=1),
-                heading_size=_int(fonts, "heading_size", "fonts.heading_size", minimum=1),
-                section_size=_int(fonts, "section_size", "fonts.section_size", minimum=1),
-            ),
-            ui=ThemeUI(
-                radius=_int(ui, "radius", "ui.radius"),
-                border_width=_int(ui, "border_width", "ui.border_width"),
-                button_height=_int(ui, "button_height", "ui.button_height", minimum=1),
-                input_height=_int(ui, "input_height", "ui.input_height", minimum=1),
-                sidebar_width=_int(ui, "sidebar_width", "ui.sidebar_width", minimum=1),
-                icon_size=_int(ui, "icon_size", "ui.icon_size", minimum=1),
-            ),
-            spacing=ThemeSpacing(
-                **{
-                    key: _int(spacing, key, f"spacing.{key}")
-                    for key in ("xs", "sm", "md", "lg", "xl", "xxl")
-                }
-            ),
-            window=ThemeWindow(
-                rounding=_int(window, "rounding", "window.rounding"),
-                border_width=_int(window, "border_width", "window.border_width"),
-                gaps_inner=_int(window, "gaps_inner", "window.gaps_inner"),
-                gaps_outer=_int(window, "gaps_outer", "window.gaps_outer"),
-                active_opacity=active_opacity,
-                inactive_opacity=inactive_opacity,
-            ),
-            effects=ThemeEffects(
-                animations=_bool(effects, "animations", "effects.animations"),
-                blur=_bool(effects, "blur", "effects.blur"),
-                blur_size=_int(effects, "blur_size", "effects.blur_size"),
-                blur_passes=_int(effects, "blur_passes", "effects.blur_passes"),
-                shadow=_bool(effects, "shadow", "effects.shadow"),
-            ),
-            wallpaper=ThemeWallpaper(file=wallpaper_file),
+            colors=ThemeColors(**_tokens(data, "colors")),
+            fonts=ThemeFonts(**_tokens(data, "fonts")),
+            ui=ThemeUI(**_tokens(data, "ui")),
+            spacing=ThemeSpacing(**_tokens(data, "spacing")),
+            window=ThemeWindow(**_tokens(data, "window")),
+            effects=ThemeEffects(**_tokens(data, "effects")),
+            wallpaper=ThemeWallpaper(**_tokens(data, "wallpaper")),
             source_path=source_path,
         )
 

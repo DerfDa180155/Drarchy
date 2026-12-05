@@ -3,19 +3,54 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping, MutableMapping
+from collections.abc import Iterable, Mapping, MutableMapping
 from copy import deepcopy
+from dataclasses import dataclass
+from enum import StrEnum
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Final
 
+import tomlkit
+
 from drarchy_core.config import ConfigManager
-from drarchy_core.exceptions import FileReadError, ThemeNotFoundError, ThemeValidationError
+from drarchy_core.exceptions import (
+    ConfigError,
+    FileReadError,
+    ThemeError,
+    ThemeNotFoundError,
+    ThemeValidationError,
+)
 from drarchy_core.files import FileManager
 from drarchy_core.models.theme import Theme, ThemeColors, ThemeFonts, ThemeMetadata
 from drarchy_core.paths import PathManager
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_THEME_ID: Final = "drarchy-midnight"
+
+
+class ThemeResolutionStage(StrEnum):
+    """Identify which step supplied the theme."""
+
+    SELECTED = "selected"
+    SELECTED_WITHOUT_OVERRIDES = "selected-without-overrides"
+    CANONICAL = "canonical"
+    BUNDLED = "bundled"
+
+
+@dataclass(frozen=True, slots=True)
+class ThemeResolution:
+    """Resolved theme and diagnostics suitable for a UI."""
+
+    theme: Theme
+    requested_id: str | None
+    stage: ThemeResolutionStage
+    warnings: tuple[str, ...] = ()
+
+    @property
+    def used_fallback(self) -> bool:
+        """Return whether the requested theme and overrides could be applied."""
+        return self.stage != ThemeResolutionStage.SELECTED
 
 
 class ThemeManager:
@@ -34,7 +69,7 @@ class ThemeManager:
         self.files = file_manager or FileManager()
         self.default_theme_id = default_theme_id
 
-    def find_themes(self) -> dict[str, Theme]:
+    def find_themes(self, *, include_bundled: bool = False) -> dict[str, Theme]:
         """Return all valid themes after applying directory priority.
 
         Priority is deterministic and ascending: system, user, development.
@@ -43,17 +78,20 @@ class ThemeManager:
         """
 
         themes: dict[str, Theme] = {}
+        if include_bundled:
+            try:
+                themes[DEFAULT_THEME_ID] = self._load_bundled()
+            except ThemeError as error:
+                LOGGER.warning("Could not list bundled theme: %s", error)
         for directory in self.paths.theme_directories:
-            if not directory.is_dir():
+            try:
+                theme_files = sorted(directory.glob("*/theme.toml"))
+            except OSError as error:
+                LOGGER.warning("Could not search theme directory %s: %s", directory, error)
                 continue
-            for theme_file in sorted(directory.glob("*/theme.toml")):
+            for theme_file in theme_files:
                 try:
-                    theme = self._load_file(theme_file)
-                    if theme.meta.id != theme_file.parent.name:
-                        raise ThemeValidationError(
-                            f"Theme ID {theme.meta.id!r} does not match directory "
-                            f"{theme_file.parent.name!r}"
-                        )
+                    theme = self._load_file(theme_file, expected_id=theme_file.parent.name)
                     themes[theme.meta.id] = theme
                 except ThemeValidationError as error:
                     LOGGER.warning("Ignoring invalid theme %s: %s", theme_file, error)
@@ -61,31 +99,77 @@ class ThemeManager:
 
     def load_theme(self, theme_id: str, *, apply_user_overrides: bool = True) -> Theme:
         """Load a theme by ID and optionally apply explicit user overrides."""
-
-        theme = self.find_themes().get(theme_id)
-        if theme is None:
-            raise ThemeNotFoundError(
-                f"Theme {theme_id!r} was not found in: "
-                + ", ".join(str(path) for path in self.paths.theme_directories)
-            )
+        theme = self._load_selected(theme_id)
         return self._apply_user_overrides(theme) if apply_user_overrides else theme
 
-    def get_active_theme(self) -> Theme:
-        """Load the selected theme, falling back to the bundled default ID."""
+    def get_active_theme(self, *, strict: bool = False) -> Theme:
+        """Return the active theme, optionally reporting errors without fallback."""
+        if strict:
+            return self.load_theme(self._selected_id())
+        return self.resolve_active_theme().theme
 
-        selected = self.config.get("appearance.theme", self.default_theme_id)
+    def resolve_active_theme(self) -> ThemeResolution:
+        """Resolve the configured theme and report each failed resolution step."""
+        warnings: list[str] = []
+        selected = None
         try:
-            return self.load_theme(selected)
-        except (ThemeNotFoundError, ThemeValidationError) as error:
-            if selected == self.default_theme_id:
-                raise
-            LOGGER.warning(
-                "Could not load active theme %s; falling back to %s: %s",
-                selected,
-                self.default_theme_id,
-                error,
+            selected = self._selected_id()
+            theme = self._load_selected(selected)
+        except (ConfigError, ThemeError) as error:
+            warnings.append(f"Could not load the selected theme: {error}")
+        else:
+            try:
+                overridden = self._apply_user_overrides(theme)
+            except (ConfigError, ThemeValidationError) as error:
+                warnings.append(f"Ignoring user overrides for {selected!r}: {error}")
+                return self._resolution(
+                    theme, selected, ThemeResolutionStage.SELECTED_WITHOUT_OVERRIDES, warnings
+                )
+            return self._resolution(overridden, selected, ThemeResolutionStage.SELECTED, warnings)
+
+        canonical_directories = (self.paths.system_themes_dir, self.paths.development_themes_dir)
+        try:
+            canonical = self._load_named(
+                DEFAULT_THEME_ID, (path for path in canonical_directories if path is not None)
             )
-            return self.load_theme(self.default_theme_id)
+        except ThemeError as error:
+            warnings.append(f"Could not load the canonical theme: {error}")
+        else:
+            return self._resolution(canonical, selected, ThemeResolutionStage.CANONICAL, warnings)
+        try:
+            bundled = self._load_bundled()
+        except ThemeError:
+            for warning in warnings:
+                LOGGER.warning("%s", warning)
+            raise
+        return self._resolution(bundled, selected, ThemeResolutionStage.BUNDLED, warnings)
+
+    def _selected_id(self) -> str:
+        if self.default_theme_id != DEFAULT_THEME_ID and not self.config.is_explicit(
+            "appearance.theme"
+        ):
+            return self.default_theme_id
+        return self.config.get("appearance.theme", self.default_theme_id)
+
+    def _load_selected(self, theme_id: str) -> Theme:
+        try:
+            return self._load_named(theme_id, reversed(self.paths.theme_directories))
+        except ThemeNotFoundError:
+            if theme_id != DEFAULT_THEME_ID:
+                raise
+            return self._load_bundled()
+
+    @staticmethod
+    def _resolution(
+        theme: Theme, selected: str | None, stage: ThemeResolutionStage, warnings: list[str]
+    ) -> ThemeResolution:
+        for warning in warnings:
+            LOGGER.warning("%s", warning)
+        return ThemeResolution(theme, selected, stage, tuple(warnings))
+
+    def preview_theme(self, theme_id: str, *, apply_user_overrides: bool = False) -> Theme:
+        """Load a theme for a local preview without changing the saved selection."""
+        return self.load_theme(theme_id, apply_user_overrides=apply_user_overrides)
 
     def set_active_theme(self, theme_id: str, *, save: bool = True) -> Theme:
         """Validate and select a theme without modifying desktop services."""
@@ -116,12 +200,62 @@ class ThemeManager:
 
         return self._load_file(Path(path))
 
-    def _load_file(self, path: Path) -> Theme:
+    def _load_named(self, theme_id: str, directories: Iterable[Path]) -> Theme:
+        if (
+            not isinstance(theme_id, str)
+            or not theme_id
+            or "\0" in theme_id
+            or Path(theme_id).name != theme_id
+            or theme_id in {".", ".."}
+        ):
+            raise ThemeValidationError(f"Invalid theme identifier: {theme_id!r}")
+        failures: list[str] = []
+        for directory in directories:
+            path = directory / theme_id / "theme.toml"
+            try:
+                path.lstat()
+                return self._load_file(path, expected_id=theme_id)
+            except FileNotFoundError:
+                continue
+            except (OSError, ThemeValidationError) as error:
+                failures.append(f"{path}: {error}")
+                LOGGER.warning("Ignoring invalid theme %s: %s", path, error)
+        if failures:
+            raise ThemeValidationError(" | ".join(failures))
+        raise ThemeNotFoundError(f"Theme {theme_id!r} was not found")
+
+    def _load_file(self, path: Path, *, expected_id: str | None = None) -> Theme:
         try:
             document = self.files.read_toml(path)
         except FileReadError as error:
             raise ThemeValidationError(f"Could not read theme {path}: {error}") from error
-        return Theme.from_mapping(document.unwrap(), path)
+        theme = Theme.from_mapping(document.unwrap(), path)
+        if expected_id is not None and theme.meta.id != expected_id:
+            raise ThemeValidationError(
+                f"Theme ID {theme.meta.id!r} does not match directory {expected_id!r}"
+            )
+        return theme
+
+    def _load_bundled(self) -> Theme:
+        resource = files("drarchy_core").joinpath("resources", DEFAULT_THEME_ID, "theme.toml")
+        try:
+            data = resource.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            # A source checkout uses its canonical file directly.
+            checkout = Path(__file__).resolve().parents[4]
+            return self._load_file(
+                checkout / "themes" / DEFAULT_THEME_ID / "theme.toml",
+                expected_id=DEFAULT_THEME_ID,
+            )
+        except (OSError, UnicodeError) as error:
+            raise ThemeValidationError(f"Could not read the bundled theme: {error}") from error
+        try:
+            theme = Theme.from_mapping(tomlkit.parse(data).unwrap(), Path(str(resource)))
+        except tomlkit.exceptions.ParseError as error:
+            raise ThemeValidationError(f"Invalid bundled theme TOML: {error}") from error
+        if theme.meta.id != DEFAULT_THEME_ID:
+            raise ThemeValidationError(f"Unexpected bundled theme ID: {theme.meta.id!r}")
+        return theme
 
     def _apply_user_overrides(self, theme: Theme) -> Theme:
         overrides = self.config.get("appearance.overrides", {})
