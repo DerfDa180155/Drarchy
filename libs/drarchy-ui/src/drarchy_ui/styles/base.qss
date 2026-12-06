@@ -1,0 +1,325 @@
+QMainWindow {
+    background-color: $background;
+}
+
+QToolTip {
+    color: $text;
+    background-color: $surface;
+    border: $border_width solid $border_inactive;
+    padding: $space_xs;
+}
+
+QPushButton, QToolButton {
+    color: $text;
+    background-color: $surface_alt;
+    border: $control_border_width solid $border_inactive;
+    border-radius: $radius;
+    min-height: $button_height;
+    padding: 0 $space_md;
+}
+
+QPushButton:hover, QToolButton:hover {
+    background-color: $hover_surface;
+}
+
+QPushButton:pressed, QToolButton:pressed, QToolButton:checked {
+    background-color: $pressed_surface;
+}
+
+DrarchyIconButton {
+    padding: 0;
+}
+
+DrarchyButton[drarchyVariant="outline"] {
+    color: $primary;
+    background-color: transparent;
+    border-color: $primary;
+}
+
+DrarchyButton[drarchyVariant="ghost"], DrarchyIconButton {
+    color: $text_muted;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+DrarchyButton[drarchyVariant="outline"]:hover, DrarchyButton[drarchyVariant="ghost"]:hover {
+    background-color: $hover_surface;
+}
+
+DrarchyButton[drarchyVariant="outline"]:pressed, DrarchyButton[drarchyVariant="ghost"]:pressed {
+    background-color: $pressed_surface;
+}
+
+DrarchyButton[drarchyVariant="primary"] {
+    color: $on_primary;
+    background-color: $primary;
+    border-color: transparent;
+}
+
+DrarchyButton[drarchyVariant="primary"]:hover {
+    background-color: $primary_hover;
+}
+
+DrarchyButton[drarchyVariant="primary"]:pressed {
+    background-color: $primary_pressed;
+}
+
+DrarchyButton[drarchyVariant="danger"] {
+    color: $on_error;
+    background-color: $error;
+    border-color: transparent;
+}
+
+DrarchyButton[drarchyVariant="danger"]:hover {
+    background-color: $error_hover;
+}
+
+DrarchyButton[drarchyVariant="danger"]:pressed {
+    background-color: $error_pressed;
+}
+
+DrarchyButton[drarchyVariant="success"] {
+    color: $on_success;
+    background-color: $success;
+    border-color: transparent;
+}
+
+DrarchyButton[drarchyVariant="success"]:hover {
+    background-color: $success_hover;
+}
+
+DrarchyButton[drarchyVariant="success"]:pressed {
+    background-color: $success_pressed;
+}
+
+DrarchySidebar, DrarchyCard {
+    background-color: $surface;
+}
+
+DrarchyCard {
+    border: $border_width solid transparent;
+    border-radius: $radius;
+}
+
+DrarchyCard[drarchyBorder="true"] {
+    border-color: $border_inactive;
+}
+
+DrarchySidebarItem {
+    text-align: left;
+    color: $text_muted;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+DrarchySidebarItem:checked {
+    color: $primary;
+    background-color: $surface_alt;
+}
+
+/* Keep border geometry constant when focus moves between controls. */
+QPushButton:focus, QToolButton:focus, QPushButton:default,
+DrarchyButton[drarchyVariant="ghost"]:focus {
+    border-color: $focus;
+}
+
+DrarchyButton[drarchyVariant="outline"]:focus {
+    border-color: $text;
+}
+
+DrarchyButton[drarchyVariant="primary"]:focus {
+    border-color: $on_primary;
+}
+
+DrarchyButton[drarchyVariant="danger"]:focus {
+    border-color: $on_error;
+}
+
+DrarchyButton[drarchyVariant="success"]:focus {
+    border-color: $on_success;
+}
+
+QPushButton:disabled, QToolButton:disabled,
+DrarchyButton[drarchyVariant]:disabled, DrarchySidebarItem:disabled {
+    color: $disabled_text;
+    background-color: $disabled_surface;
+    border-color: $disabled_border;
+}
+
+QLabel[drarchyVariant="heading"] {
+    font-weight: 700;
+    font-size: $heading_size;
+}
+
+QLabel[drarchyVariant="section"] {
+    font-weight: 600;
+    font-size: $section_size;
+}
+
+QLabel[drarchyVariant="muted"], QLabel[drarchyVariant="caption"] {
+    color: $text_muted;
+}
+
+QLabel[drarchyVariant="caption"] {
+    font-size: $small_size;
+}
+
+QLabel[drarchyVariant]:disabled {
+    color: $disabled_text;
+}
+
+QLineEdit, QComboBox {
+    color: $text;
+    background-color: $surface;
+    border: $control_border_width solid $border_inactive;
+    border-radius: $radius;
+    min-height: $input_height;
+    padding: 0 $space_md;
+    selection-background-color: $primary;
+    selection-color: $on_primary;
+}
+
+QLineEdit:focus, QComboBox:focus {
+    border-color: $focus;
+}
+
+DrarchyInput[drarchyError="true"] {
+    border-color: $error;
+}
+
+DrarchyInput[drarchyError="true"]:focus {
+    border-color: $focus;
+    border-bottom-color: $error;
+}
+
+QComboBox:hover {
+    background-color: $hover_surface;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: $icon_size;
+    border: 0;
+}
+
+DrarchyComboBox {
+    padding-right: $combo_padding;
+}
+
+DrarchyComboBox::down-arrow {
+    image: none;
+    width: $icon_size;
+    height: $icon_size;
+}
+
+QComboBox QAbstractItemView {
+    color: $text;
+    background-color: $surface;
+    selection-color: $on_primary;
+    selection-background-color: $primary;
+    border: $border_width solid $border_inactive;
+    outline: 0;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: $space_sm $space_md;
+}
+
+QComboBox QLineEdit {
+    min-height: 0;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+}
+
+QLineEdit:disabled, QComboBox:disabled, DrarchyInput[drarchyError="true"]:disabled {
+    color: $disabled_text;
+    background-color: $disabled_surface;
+    border-color: $disabled_border;
+}
+
+QCheckBox {
+    spacing: $space_sm;
+}
+
+DrarchyCheckbox::indicator {
+    width: $indicator_size;
+    height: $indicator_size;
+    border: $control_border_width solid $border_inactive;
+    border-radius: $indicator_radius;
+    background-color: $surface;
+}
+
+DrarchyCheckbox::indicator:hover {
+    background-color: $hover_surface;
+}
+
+DrarchyCheckbox::indicator:checked, DrarchyCheckbox::indicator:indeterminate {
+    background-color: $primary;
+    border-color: $primary;
+}
+
+DrarchyCheckbox::indicator:disabled {
+    background-color: $disabled_surface;
+    border-color: $disabled_border;
+}
+
+DrarchyCheckbox::indicator:focus {
+    border-color: $focus;
+}
+
+DrarchyCheckbox::indicator:checked:focus, DrarchyCheckbox::indicator:indeterminate:focus {
+    border-color: $on_primary;
+}
+
+DrarchySlider::groove:horizontal {
+    height: $slider_track;
+    background-color: transparent;
+}
+
+DrarchySlider::groove:vertical {
+    width: $slider_track;
+    background-color: transparent;
+}
+
+DrarchySlider:horizontal {
+    min-height: $icon_size;
+}
+
+DrarchySlider:vertical {
+    min-width: $icon_size;
+}
+
+DrarchySlider::handle:horizontal {
+    width: $slider_handle;
+    margin: -$slider_overlap 0;
+}
+
+DrarchySlider::handle:vertical {
+    height: $slider_handle;
+    margin: 0 -$slider_overlap;
+}
+
+DrarchySlider::handle {
+    background-color: $primary;
+    border: $slider_border_width solid $primary;
+    border-radius: $slider_radius;
+}
+
+DrarchySlider::handle:hover {
+    background-color: $primary_hover;
+}
+
+DrarchySlider::handle:pressed {
+    background-color: $primary_pressed;
+}
+
+DrarchySlider::handle:focus {
+    border-color: $on_primary;
+}
+
+DrarchySlider::handle:disabled {
+    background-color: $disabled_text;
+    border-color: $disabled_text;
+}

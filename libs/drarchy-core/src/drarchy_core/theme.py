@@ -108,11 +108,16 @@ class ThemeManager:
             return self.load_theme(self._selected_id())
         return self.resolve_active_theme().theme
 
-    def resolve_active_theme(self) -> ThemeResolution:
-        """Resolve the configured theme and report each failed resolution step."""
+    def resolve_active_theme(self, *, reload_config: bool = False) -> ThemeResolution:
+        """Resolve the configured theme and report each failed resolution step.
+
+        Pass reload_config=True to re-read settings from disk before resolving.
+        """
         warnings: list[str] = []
         selected = None
         try:
+            if reload_config:
+                self.config.reload()
             selected = self._selected_id()
             theme = self._load_selected(selected)
         except (ConfigError, ThemeError) as error:

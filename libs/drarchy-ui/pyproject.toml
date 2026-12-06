@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drarchy-ui"
+version = "0.1.0"
+description = "Shared Qt Widgets and theme integration for Drarchy applications"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+license-files = ["src/drarchy_ui/assets/icons/LICENSE-Lucide"]
+authors = [{ name = "Drarchy" }]
+dependencies = ["PySide6>=6.8", "drarchy-core>=0.1.0"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8.0", "pytest-qt>=4.4", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drarchy_ui"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/examples", "/tests", "/README.md", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+qt_api = "pyside6"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
