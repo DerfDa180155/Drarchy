@@ -1,0 +1,68 @@
+schema_version = 1
+
+[meta]
+id = "drarchy-emerald"
+name = "Drarchy Emerald"
+author = "Drarchy"
+variant = "dark"
+
+[colors]
+background = "#091713"
+surface = "#10251E"
+surface_alt = "#19372C"
+
+primary = "#4ADE80"
+secondary = "#2DD4BF"
+
+text = "#E8FFF5"
+text_muted = "#8DB8A5"
+
+border_active = "#4ADE80"
+border_inactive = "#305447"
+
+success = "#A3E635"
+warning = "#F4C46A"
+error = "#FF6B84"
+
+[fonts]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+
+ui_size = 14
+small_size = 12
+heading_size = 26
+section_size = 17
+
+[ui]
+radius = 10
+border_width = 1
+button_height = 40
+input_height = 40
+sidebar_width = 240
+icon_size = 20
+
+[spacing]
+xs = 4
+sm = 8
+md = 12
+lg = 16
+xl = 24
+xxl = 32
+
+[window]
+rounding = 10
+border_width = 2
+gaps_inner = 5
+gaps_outer = 20
+active_opacity = 1.0
+inactive_opacity = 1.0
+
+[effects]
+animations = true
+blur = true
+blur_size = 3
+blur_passes = 1
+shadow = true
+
+[wallpaper]
+file = "wallpaper.png"

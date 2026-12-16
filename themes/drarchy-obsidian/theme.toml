@@ -1,0 +1,68 @@
+schema_version = 1
+
+[meta]
+id = "drarchy-obsidian"
+name = "Drarchy Obsidian"
+author = "Drarchy"
+variant = "dark"
+
+[colors]
+background = "#101012"
+surface = "#1A1A1E"
+surface_alt = "#26262C"
+
+primary = "#E5B95C"
+secondary = "#A8ADB8"
+
+text = "#F2F2F3"
+text_muted = "#A2A2AA"
+
+border_active = "#E5B95C"
+border_inactive = "#3B3B42"
+
+success = "#6BCB91"
+warning = "#F59E42"
+error = "#F87171"
+
+[fonts]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+
+ui_size = 14
+small_size = 12
+heading_size = 26
+section_size = 17
+
+[ui]
+radius = 10
+border_width = 1
+button_height = 40
+input_height = 40
+sidebar_width = 240
+icon_size = 20
+
+[spacing]
+xs = 4
+sm = 8
+md = 12
+lg = 16
+xl = 24
+xxl = 32
+
+[window]
+rounding = 10
+border_width = 2
+gaps_inner = 5
+gaps_outer = 20
+active_opacity = 1.0
+inactive_opacity = 1.0
+
+[effects]
+animations = true
+blur = true
+blur_size = 3
+blur_passes = 1
+shadow = true
+
+[wallpaper]
+file = "wallpaper.png"

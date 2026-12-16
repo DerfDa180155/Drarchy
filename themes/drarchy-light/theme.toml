@@ -1,0 +1,68 @@
+schema_version = 1
+
+[meta]
+id = "drarchy-light"
+name = "Drarchy Light"
+author = "Drarchy"
+variant = "light"
+
+[colors]
+background = "#F0F4FA"
+surface = "#FFFFFF"
+surface_alt = "#E2E9F3"
+
+primary = "#0369A1"
+secondary = "#7C3AED"
+
+text = "#172033"
+text_muted = "#52627A"
+
+border_active = "#0369A1"
+border_inactive = "#BCC9D9"
+
+success = "#047857"
+warning = "#A16207"
+error = "#DC2626"
+
+[fonts]
+ui = "Inter"
+mono = "JetBrainsMono Nerd Font"
+
+ui_size = 14
+small_size = 12
+heading_size = 26
+section_size = 17
+
+[ui]
+radius = 10
+border_width = 1
+button_height = 40
+input_height = 40
+sidebar_width = 240
+icon_size = 20
+
+[spacing]
+xs = 4
+sm = 8
+md = 12
+lg = 16
+xl = 24
+xxl = 32
+
+[window]
+rounding = 10
+border_width = 2
+gaps_inner = 5
+gaps_outer = 20
+active_opacity = 1.0
+inactive_opacity = 1.0
+
+[effects]
+animations = true
+blur = true
+blur_size = 3
+blur_passes = 1
+shadow = true
+
+[wallpaper]
+file = "wallpaper.png"
