@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "drarchy-settings"
+dynamic = ["version"]
+description = "Native settings application for the Drarchy Linux distribution"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Drarchy" }]
+dependencies = ["PySide6>=6.8", "drarchy-core>=0.1.0", "drarchy-ui>=0.1.0"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+drarchy-settings = "drarchy_settings.application:main"
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8.0", "pytest-qt>=4.4", "ruff>=0.8"]
+
+[tool.hatch.version]
+path = "src/drarchy_settings/__init__.py"
+
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drarchy_settings"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/hatch_build.py", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+qt_api = "pyside6"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
