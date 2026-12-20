@@ -4,7 +4,7 @@ from .base import SettingsPage
 class ApplicationsPage(SettingsPage):
     title = "Default Applications"
     description = "Choose the applications used for common desktop tasks."
-    icon = "folder"
+    icon = "app-window"
 
     def __init__(self, app, state) -> None:
         super().__init__(app, state)
@@ -22,6 +22,7 @@ class ApplicationsPage(SettingsPage):
                     ("Vivaldi", "vivaldi"),
                 ],
             ),
+            icon="globe",
         )
         desktop = self.group("Desktop tools")
         self.row(
@@ -32,6 +33,7 @@ class ApplicationsPage(SettingsPage):
                 "applications.terminal",
                 [("Kitty", "kitty"), ("Alacritty", "alacritty"), ("Foot", "foot")],
             ),
+            icon="terminal",
         )
         self.row(
             desktop,
@@ -41,6 +43,7 @@ class ApplicationsPage(SettingsPage):
                 "applications.file_manager",
                 [("Dolphin", "dolphin"), ("Thunar", "thunar"), ("Nautilus", "nautilus")],
             ),
+            icon="folder-open",
         )
         self.row(
             desktop,
@@ -49,4 +52,5 @@ class ApplicationsPage(SettingsPage):
             self.combo(
                 "applications.launcher", [("Wofi", "wofi"), ("Fuzzel", "fuzzel"), ("Rofi", "rofi")]
             ),
+            icon="layout-grid",
         )

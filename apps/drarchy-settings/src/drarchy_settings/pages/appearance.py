@@ -36,6 +36,7 @@ class AppearancePage(SettingsPage):
                     )
                 ],
             ),
+            icon="paintbrush",
         )
         self._accent_choice = self.row(
             visual,
@@ -52,11 +53,14 @@ class AppearancePage(SettingsPage):
                 ],
                 default="primary",
             ),
+            icon="highlighter",
         )
         visual.content_layout.addWidget(PalettePreview(app))
 
         personal = self.group("Wallpaper & typography")
-        self.pending(personal, "Wallpaper", "Choose a background for the desktop.")
+        self.pending(
+            personal, "Wallpaper", "Choose a background for the desktop.", icon="wallpaper"
+        )
         theme_fonts = {item.fonts.ui for item in themes.values()}
         families = sorted(set(QFontDatabase.families()) | theme_fonts)
         self.row(
@@ -64,6 +68,7 @@ class AppearancePage(SettingsPage):
             "Interface font",
             "Choose a typeface for application text.",
             self.combo("appearance.font", options(*families), default=theme.fonts.ui),
+            icon="type",
         )
         self.row(
             personal,
@@ -75,6 +80,7 @@ class AppearancePage(SettingsPage):
                 default=theme.fonts.ui_size,
                 format_value=lambda n: f"{n} px",
             ),
+            icon="a-large-small",
         )
 
         effects = self.group("Window effects")
@@ -88,6 +94,7 @@ class AppearancePage(SettingsPage):
                 default=theme.window.rounding,
                 format_value=lambda n: f"{n} px",
             ),
+            icon="square",
         )
         self.row(
             effects,
@@ -100,18 +107,21 @@ class AppearancePage(SettingsPage):
                 default=theme.window.active_opacity,
                 format_value=lambda n: f"{n}%",
             ),
+            icon="contrast",
         )
         self.row(
             effects,
             "Background blur",
             "Soften the area behind translucent windows.",
             self.toggle("appearance.blur", default=theme.effects.blur),
+            icon="image",
         )
         self.row(
             effects,
             "Window shadows",
             "Add depth around floating windows.",
             self.toggle("appearance.shadow", default=theme.effects.shadow),
+            icon="layers",
         )
         self._theme_choice.currentIndexChanged.connect(self._select_theme)
         self._accent_choice.currentIndexChanged.connect(self._apply_preview)

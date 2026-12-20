@@ -8,32 +8,32 @@ SECTIONS = (
     (
         "System",
         (
-            ("hostname", "Hostname"),
-            ("os", "Operating system"),
-            ("kernel", "Kernel version"),
-            ("architecture", "Architecture"),
+            ("hostname", "Hostname", "server"),
+            ("os", "Operating system", "computer"),
+            ("kernel", "Kernel version", "file-code"),
+            ("architecture", "Architecture", "layers"),
         ),
     ),
     (
         "Hardware",
         (
-            ("device", "Device model"),
-            ("cpu", "CPU"),
-            ("gpus", "GPU"),
+            ("device", "Device model", "pc-case"),
+            ("cpu", "CPU", "cpu"),
+            ("gpus", "GPU", "microchip"),
         ),
     ),
     (
         "Memory & storage",
         (
-            ("memory", "Memory (RAM)"),
-            ("disk", "Storage capacity"),
+            ("memory", "Memory (RAM)", "memory-stick"),
+            ("disk", "Storage capacity", "hard-drive"),
         ),
     ),
     (
         "Desktop",
         (
-            ("desktop", "Desktop environment"),
-            ("displays", "Displays"),
+            ("desktop", "Desktop environment", "layout-dashboard"),
+            ("displays", "Displays", "monitor"),
         ),
     ),
 )
@@ -49,11 +49,13 @@ class SystemInformationPage(SettingsPage):
         self._values: dict[str, DrarchyLabel] = {}
         for section, fields in SECTIONS:
             card = self.group(section)
-            for key, title in fields:
-                label = self._values[key] = self.row(card, title, "", self._value_label())
+            for key, title, icon in fields:
+                label = self._values[key] = self.row(
+                    card, title, "", self._value_label(), icon=icon
+                )
                 layout = self.entries[-1].row.layout()
                 # Size the title to its text and let the value use the remaining width.
-                layout.setStretch(0, 0)
+                layout.setStretch(1, 0)
                 layout.setStretchFactor(label, 1)
 
     @staticmethod

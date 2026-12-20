@@ -1,6 +1,6 @@
 import pytest
-from drarchy_ui import DrarchyComboBox, DrarchySidebarItem
-from PySide6.QtCore import Qt
+from drarchy_ui import DrarchyButton, DrarchyComboBox, DrarchySidebarItem, get_icon
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QScrollArea
 
 TITLES = [
@@ -44,6 +44,15 @@ def test_all_pages_fit_and_are_reachable(window, qtbot, theme_id, size):
     assert (window.width(), window.height()) == size
 
 
+def test_categories_and_settings_use_available_icons(window):
+    category_icons = {page.icon for page in window.pages}
+    assert len(category_icons) == len(window.pages)
+    for page in window.pages:
+        assert not get_icon(page.icon).isNull(), page.title
+        for entry in page.entries:
+            assert not get_icon(entry.icon).isNull(), (page.title, entry.title)
+
+
 def test_search_opens_a_matching_setting_and_recovers_from_no_results(window, qtbot):
     window.resize(720, 400)
     window.search.setFocus()
@@ -54,6 +63,12 @@ def test_search_opens_a_matching_setting_and_recovers_from_no_results(window, qt
     assert window.stack.currentWidget().title == "Appearance"
 
     window.search.setText("suspend timeout")
+    button = window.stack.currentWidget().findChild(DrarchyButton)
+    assert button.text() == "Suspend timeout"
+    size = QSize(24, 24)
+    expected_icon = get_icon("moon", window.app.theme.colors.primary)
+    assert button.icon().pixmap(size).toImage() == expected_icon.pixmap(size).toImage()
+
     qtbot.keyClick(window.search, Qt.Key.Key_Return)
     page = window.stack.currentWidget()
     assert page.title == "Power"

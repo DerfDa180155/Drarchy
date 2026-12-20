@@ -21,6 +21,7 @@ class Module:
     key: str
     title: str
     description: str
+    icon: str
     enabled: bool = True
 
 
@@ -29,31 +30,38 @@ DEFAULT_GROUPS = (
     (
         "Left",
         (
-            Module("custom/launcher", "Launcher", "Open the application launcher."),
-            Module("hyprland/workspaces", "Workspaces", "Switch between workspaces."),
-            Module("hyprland/window", "Active window", "Show the focused window title."),
-            Module("custom/lock", "Lock screen", "Show a screen lock shortcut.", False),
+            Module("custom/launcher", "Launcher", "Open the application launcher.", "layout-grid"),
+            Module("hyprland/workspaces", "Workspaces", "Switch between workspaces.", "columns-2"),
+            Module(
+                "hyprland/window", "Active window", "Show the focused window title.", "app-window"
+            ),
+            Module("custom/lock", "Lock screen", "Show a screen lock shortcut.", "lock", False),
         ),
     ),
-    ("Center", (Module("clock", "Clock", "Show the time and date."),)),
+    ("Center", (Module("clock", "Clock", "Show the time and date.", "clock"),)),
     (
         "Right",
         (
-            Module("cpu", "CPU usage", "Show current processor usage."),
-            Module("memory", "Memory usage", "Show how much memory is in use."),
-            Module("network", "Network", "Show connection status."),
-            Module("pulseaudio", "Volume", "Show the output volume and mute state."),
-            Module("tray", "System tray", "Show status icons from running applications."),
-            Module("custom/power", "Power menu", "Show the session power menu shortcut."),
-            Module("battery", "Battery", "Show the battery charge level.", False),
-            Module("bluetooth", "Bluetooth", "Show Bluetooth connection status.", False),
-            Module("backlight", "Brightness", "Show the display brightness level.", False),
-            Module("temperature", "Temperature", "Show a system temperature.", False),
-            Module("disk", "Disk usage", "Show how much storage is in use.", False),
+            Module("cpu", "CPU usage", "Show current processor usage.", "cpu"),
+            Module("memory", "Memory usage", "Show how much memory is in use.", "memory-stick"),
+            Module("network", "Network", "Show connection status.", "network"),
+            Module("pulseaudio", "Volume", "Show the output volume and mute state.", "volume-2"),
+            Module("tray", "System tray", "Show status icons from running applications.", "inbox"),
+            Module("custom/power", "Power menu", "Show the session power menu shortcut.", "power"),
+            Module("battery", "Battery", "Show the battery charge level.", "battery", False),
+            Module(
+                "bluetooth", "Bluetooth", "Show Bluetooth connection status.", "bluetooth", False
+            ),
+            Module("backlight", "Brightness", "Show the display brightness level.", "sun", False),
+            Module(
+                "temperature", "Temperature", "Show a system temperature.", "thermometer", False
+            ),
+            Module("disk", "Disk usage", "Show how much storage is in use.", "hard-drive", False),
             Module(
                 "idle_inhibitor",
                 "Idle inhibitor",
                 "Show whether the display is being kept awake.",
+                "alarm-clock-off",
                 False,
             ),
         ),
@@ -89,7 +97,7 @@ class ModuleControls(QWidget):
 class StatusBarPage(SettingsPage):
     title = "Status Bar"
     description = "Arrange Waybar modules and choose which ones are visible."
-    icon = "monitor"
+    icon = "panel-top"
 
     def __init__(self, app, state) -> None:
         super().__init__(app, state)
@@ -110,6 +118,7 @@ class StatusBarPage(SettingsPage):
             "Position",
             "Place the bar on the edge of the screen.",
             self.combo("status_bar.position", options("Top", "Bottom")),
+            icon="arrow-down-up",
         )
         self._position.currentIndexChanged.connect(self._update_preview)
         self._drop_indicator = ModuleDropIndicator(app, self, self._cards)
@@ -125,9 +134,9 @@ class StatusBarPage(SettingsPage):
         key = module.key
         checkbox = self.toggle(f"status_bar.modules.{key}", default=module.enabled, checkbox=True)
         controls = ModuleControls(self.app, module, group, checkbox)
-        self.row(card, module.title, module.description, controls)
+        self.row(card, module.title, module.description, controls, icon=module.icon)
         row = self._rows[key] = self.entries[-1].row
-        handle = ModuleDragHandle(self.app, module.title)
+        handle = ModuleDragHandle(module.title)
         handle.setObjectName(f"status_bar.reorder.{key}")
         row.layout().insertWidget(0, handle, alignment=Qt.AlignmentFlag.AlignVCenter)
         handle.drag_moved.connect(self._drop_indicator.track)

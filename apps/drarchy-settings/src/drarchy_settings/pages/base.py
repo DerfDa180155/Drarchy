@@ -31,6 +31,7 @@ Control = TypeVar("Control", bound=QWidget)
 class SearchEntry:
     title: str
     description: str
+    icon: str
     row: DrarchySettingsRow
 
     @property
@@ -110,18 +111,20 @@ class SettingsPage(PageScrollArea):
         self.content.addWidget(section)
         return card
 
-    def row(self, card: DrarchyCard, title: str, description: str, control: Control) -> Control:
+    def row(
+        self, card: DrarchyCard, title: str, description: str, control: Control, *, icon: str
+    ) -> Control:
         target = control.focusProxy()
         if target is not None:
             target.setAccessibleName(title)
             target.setAccessibleDescription(description)
-        row = DrarchySettingsRow(title, control, description=description)
+        row = DrarchySettingsRow(title, control, description=description, icon=icon)
         card.content_layout.addWidget(row)
-        self.entries.append(SearchEntry(title, description, row))
+        self.entries.append(SearchEntry(title, description, icon, row))
         return control
 
-    def pending(self, card: DrarchyCard, title: str, description: str) -> None:
-        self.row(card, title, description, DrarchyLabel("Coming soon", variant="muted"))
+    def pending(self, card: DrarchyCard, title: str, description: str, *, icon: str) -> None:
+        self.row(card, title, description, DrarchyLabel("Coming soon", variant="muted"), icon=icon)
 
     def combo(
         self, key: str, choices: Sequence[tuple[str, Any]], *, default: Any = None

@@ -2,8 +2,8 @@
 
 from drarchy_core import Theme
 from drarchy_ui import DrarchyApplication, DrarchyCard, DrarchyIconButton, DrarchySettingsRow
-from PySide6.QtCore import QEvent, QPoint, QPointF, Qt, QTimer, Signal
-from PySide6.QtGui import QIcon, QPainter, QPalette, QPixmap
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication, QFrame, QScrollArea
 
 
@@ -13,34 +13,15 @@ class ModuleDragHandle(DrarchyIconButton):
     drag_cancelled = Signal()
     step_requested = Signal(int)
 
-    def __init__(self, app: DrarchyApplication, title: str) -> None:
+    def __init__(self, title: str) -> None:
         super().__init__(
-            QIcon(),
+            "grip-vertical",
             accessible_name=f"Reorder {title}",
             tooltip="Drag to reorder, or focus this handle and use the Up and Down keys.",
         )
-        self._app = app
         self._origin: QPoint | None = None
         self._dragging = False
         self.setCursor(Qt.CursorShape.OpenHandCursor)
-        app.theme_changed.connect(self._update_icon)
-        self._update_icon(app.theme)
-
-    def _update_icon(self, theme: Theme) -> None:
-        side = theme.ui.icon_size
-        ratio = self.devicePixelRatioF()
-        pixmap = QPixmap(round(side * ratio), round(side * ratio))
-        pixmap.setDevicePixelRatio(ratio)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        with QPainter(pixmap) as painter:
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(self._app.qt_theme.color("text_muted"))
-            radius = side / 13
-            for column in (0.35, 0.65):
-                for row in (0.25, 0.5, 0.75):
-                    painter.drawEllipse(QPointF(side * column, side * row), radius, radius)
-        self.setIcon(QIcon(pixmap))
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:

@@ -23,5 +23,5 @@ class DisplayPreview(QWidget):
         self._layout.setContentsMargins(0, theme.spacing.lg, 0, theme.spacing.lg)
         self._layout.setSpacing(theme.spacing.sm)
         side = theme.ui.icon_size + theme.spacing.sm
-        icon = get_icon("monitor", theme.colors.text_muted)
+        icon = get_icon("move", theme.colors.text_muted)
         self._icon.setPixmap(icon.pixmap(QSize(side, side), self.devicePixelRatioF()))

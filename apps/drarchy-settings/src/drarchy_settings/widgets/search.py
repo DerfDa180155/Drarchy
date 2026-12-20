@@ -63,7 +63,9 @@ class SearchResults(PageScrollArea):
         card = DrarchyCard()
         details = DrarchyLabel(context, variant="caption")
         details.setWordWrap(True)
-        button = DrarchyButton(title, variant="outline", icon=result.page.icon)
+        button = DrarchyButton(
+            title, variant="outline", icon=entry.icon if entry else result.page.icon
+        )
         button.clicked.connect(lambda: self.activated.emit(result))
         card.content_layout.addWidget(details)
         card.content_layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignLeft)

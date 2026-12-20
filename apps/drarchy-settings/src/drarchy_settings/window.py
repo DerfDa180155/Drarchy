@@ -12,11 +12,12 @@ from drarchy_ui import (
     to_qss_color,
 )
 from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QKeySequence, QPalette, QShortcut
+from PySide6.QtGui import QIcon, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QScrollArea,
     QStackedWidget,
     QVBoxLayout,
@@ -108,6 +109,8 @@ class SettingsWindow(DrarchyWindow):
         self.search = DrarchyInput(placeholder="Search settings")
         self.search.setAccessibleName("Search settings")
         self.search.setClearButtonEnabled(True)
+        self.search.setStyleSheet("DrarchyInput QToolButton { min-height: 0; padding: 0; }")
+        self._search_icon = self.search.addAction(QIcon(), QLineEdit.ActionPosition.LeadingPosition)
         self._header_layout.addWidget(self.search)
         return header
 
@@ -124,12 +127,10 @@ class SettingsWindow(DrarchyWindow):
         self._header_layout.setSpacing(spacing.lg)
         self._brand_layout.setSpacing(spacing.sm)
         side = theme.ui.icon_size
-        self._brand_icon.setPixmap(
-            get_icon("settings", theme.colors.primary).pixmap(
-                QSize(side, side), self.devicePixelRatioF()
-            )
-        )
-        self.setWindowIcon(get_icon("settings", theme.colors.primary))
+        brand_icon = get_icon("settings", theme.colors.primary)
+        self._brand_icon.setPixmap(brand_icon.pixmap(QSize(side, side), self.devicePixelRatioF()))
+        self.setWindowIcon(brand_icon)
+        self._search_icon.setIcon(get_icon("search", theme.colors.text_muted))
         handle = to_qss_color(to_qcolor(theme.colors.border_inactive))
         hover = to_qss_color(to_qcolor(theme.colors.text_muted))
         self.setStyleSheet(f"""
