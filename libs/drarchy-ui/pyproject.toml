@@ -8,8 +8,11 @@ version = "0.1.0"
 description = "Shared Qt Widgets and theme integration for Drarchy applications"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
-license-files = ["src/drarchy_ui/assets/icons/LICENSE-Lucide"]
+license = "MIT AND ISC"
+license-files = [
+    "src/drarchy_ui/assets/icons/LICENSE-Lucide",
+    "src/drarchy_ui/assets/icons/LICENSE-Feather",
+]
 authors = [{ name = "Drarchy" }]
 dependencies = ["PySide6>=6.8", "drarchy-core>=0.1.0"]
 classifiers = [
@@ -21,7 +24,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "pytest>=8.0", "pytest-qt>=4.4", "ruff>=0.8"]
+dev = ["build>=1.2", "hatchling>=1.27", "pytest>=8.0", "pytest-qt>=4.4", "ruff>=0.8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/drarchy_ui"]

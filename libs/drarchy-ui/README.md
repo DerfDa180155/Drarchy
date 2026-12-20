@@ -2,8 +2,9 @@
 
 Drarchy UI provides the shared Qt 6 Widgets, application setup, and layout
 components for Drarchy desktop applications. It requires Python 3.11 or newer,
-PySide6 6.8 or newer, and Drarchy Core. The package uses Hatchling and is
-MIT-licensed. Development tools include pytest, pytest-qt, Ruff, and build.
+PySide6 6.8 or newer, and Drarchy Core. The package uses Hatchling, and Drarchy
+UI's code is MIT-licensed. Development tools include pytest, pytest-qt, Ruff,
+and build.
 
 `DrarchyApplication` obtains a validated theme and its resolution diagnostics
 from Core. `QtTheme` converts that model to a palette, fonts, and a packaged QSS
@@ -143,7 +144,7 @@ ruff check libs/drarchy-core libs/drarchy-ui
 python -m build libs/drarchy-ui
 ```
 
-The wheel includes the QSS template, SVG icons, icon license, and typing marker.
+The wheel includes the QSS template, SVG icons, icon licenses, and typing marker.
 For a wheel smoke test, build Core from its checkout as well, install both
 wheels into a virtual environment, then launch the Gallery with that
 environment's interpreter. Run with `QT_QPA_PLATFORM=wayland` during a Hyprland
@@ -154,6 +155,21 @@ mixed-scale displays. Offscreen tests cover Qt interaction and resource loading.
 
 ## Icons
 
-The bundled SVGs are from Lucide 0.468.0. The upstream ISC and MIT notices are
-preserved in `src/drarchy_ui/assets/icons/LICENSE-Lucide` and distributed in the
-wheel. [Lucide 0.468.0 license](https://github.com/lucide-icons/lucide/blob/0.468.0/LICENSE)
+Drarchy UI bundles a selection of Lucide 0.468.0 SVGs for Linux desktop
+applications, including system settings, software stores, file managers, and
+common navigation and editing actions. Both the wheel and source distribution
+include the SVGs under their original filenames for offline use. Pass the
+filename stem to `get_icon()`, for example `get_icon("wifi")`,
+`get_icon("volume-2")`, or `get_icon("battery-charging")`.
+
+To add another icon, copy its original SVG from the same release into the
+[icon directory](src/drarchy_ui/assets/icons/).
+[Lucide 0.468.0 release](https://github.com/lucide-icons/lucide/releases/tag/0.468.0)
+
+Both distributions ship the original license texts in
+`src/drarchy_ui/assets/icons/` (`drarchy_ui/assets/icons/` in the wheel).
+
+- `LICENSE-Lucide` contains Lucide's ISC license and its Feather attribution.
+  [Lucide 0.468.0 license](https://github.com/lucide-icons/lucide/blob/0.468.0/LICENSE)
+- `LICENSE-Feather` contains the MIT license for the Feather-derived icons.
+  [Feather license](https://github.com/feathericons/feather/blob/v4.29.2/LICENSE)
