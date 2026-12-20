@@ -66,15 +66,6 @@ def test_unavailable_fields_show_pending_state(window):
             "Enable touchpad",
             "Tap to click",
         },
-        "Network": {
-            "Wi-Fi",
-            "Ethernet",
-            "Wi-Fi networks",
-            "Wi-Fi network",
-            "IPv4 address",
-            "Wired link",
-        },
-        "Bluetooth": {"Bluetooth", "Device list", "Scan for devices"},
         "Sound": {
             "Output device",
             "Output volume",
@@ -227,7 +218,7 @@ def test_waybar_drag_scrolls_at_edge_and_can_be_cancelled(window, qtbot):
     assert window.state.value("status_bar.layout.Left") == order
 
 
-def test_search_can_open_unavailable_settings(window, qtbot):
+def test_search_can_open_live_network_information(window, qtbot):
     window.search.setText("IPv4 address")
     qtbot.keyClick(window.search, Qt.Key.Key_Return)
     assert window.stack.currentWidget().title == "Network"

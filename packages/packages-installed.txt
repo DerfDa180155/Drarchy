@@ -8,6 +8,9 @@ hyprpaper
 wofi
 kitty
 waybar
+networkmanager
+polkit
+bluez
 flatpak
 firefox
 ttf-jetbrains-mono-nerd

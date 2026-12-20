@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Drarchy" }]
-dependencies = ["PySide6>=6.8", "drarchy-core>=0.1.0", "drarchy-ui>=0.1.0"]
+dependencies = ["PySide6>=6.8", "dbus-next>=0.2.3", "drarchy-core>=0.1.0", "drarchy-ui>=0.1.0"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: X11 Applications :: Qt",
