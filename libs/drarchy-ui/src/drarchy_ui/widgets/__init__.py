@@ -11,6 +11,7 @@ from .settings_row import DrarchySettingsRow
 from .sidebar import DrarchySidebar, DrarchySidebarItem
 from .slider import DrarchySlider
 from .switch import DrarchySwitch
+from .unsaved_changes import DrarchyUnsavedChangesBar
 
 __all__ = [
     "DrarchyButton",
@@ -26,4 +27,5 @@ __all__ = [
     "DrarchySidebarItem",
     "DrarchySlider",
     "DrarchySwitch",
+    "DrarchyUnsavedChangesBar",
 ]

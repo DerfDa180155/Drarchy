@@ -4,6 +4,13 @@
 
 local colors = require("theme.colors")
 
+local function border_color(color, opacity)
+    if #color == 6 then
+        color = color .. opacity
+    end
+    return "rgba(" .. color .. ")"
+end
+
 hl.config({
     general = {
         gaps_in  = 5,
@@ -14,13 +21,13 @@ hl.config({
         col = {
             active_border = { 
                 colors = {
-                    "rgba(" .. colors.primary .. "ee)",
-                    "rgba(" .. colors.secondary .. "ee)"
+                    border_color(colors.primary, "ee"),
+                    border_color(colors.secondary, "ee")
                 },
                 angle = 45 
             },
             
-            inactive_border = "rgba(" .. colors.border_inactive .. "aa)",
+            inactive_border = border_color(colors.border_inactive, "aa"),
         },
 
         resize_on_border = false,

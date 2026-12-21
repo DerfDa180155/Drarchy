@@ -50,6 +50,12 @@ class PathManager:
         return self.config_dir / "settings.toml"
 
     @property
+    def desktop_config_dir(self) -> Path:
+        """Return the configuration root shared by Drarchy and desktop services."""
+
+        return self.config_dir.parent
+
+    @property
     def user_themes_dir(self) -> Path:
         """Return the per-user theme directory."""
 

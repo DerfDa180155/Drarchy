@@ -105,6 +105,11 @@ DrarchyCard[drarchyBorder="true"] {
     border-color: $border_inactive;
 }
 
+DrarchyUnsavedChangesBar {
+    background-color: $surface;
+    border-top: $border_width solid $border_inactive;
+}
+
 DrarchySidebarItem {
     text-align: left;
     color: $text_muted;

@@ -6,6 +6,7 @@ from drarchy_ui import (
     DrarchyInput,
     DrarchyLabel,
     DrarchySidebar,
+    DrarchyUnsavedChangesBar,
     DrarchyWindow,
     get_icon,
     to_qcolor,
@@ -25,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from .pages import PAGE_GROUPS
+from .pages.appearance import AppearancePage
 from .pages.base import SettingsPage
 from .state import SettingsState
 from .widgets.search import SearchResult, SearchResults
@@ -41,10 +43,16 @@ class SettingsWindow(DrarchyWindow):
         self.state = SettingsState()
         self.setWindowTitle("Drarchy Settings")
         central = QWidget()
-        layout = QHBoxLayout(central)
+        layout = QVBoxLayout(central)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.setCentralWidget(central)
+        columns = QHBoxLayout()
+        columns.setSpacing(0)
+        layout.addLayout(columns, 1)
+        self._unsaved_changes = DrarchyUnsavedChangesBar()
+        self._unsaved_changes.hide()
+        layout.addWidget(self._unsaved_changes)
 
         self._rail = QWidget()
         self._rail.setAutoFillBackground(True)
@@ -64,12 +72,12 @@ class SettingsWindow(DrarchyWindow):
         self._navigation_scroll.setWidget(self.sidebar)
         rail_layout.addWidget(self._navigation_scroll, 1)
 
-        layout.addWidget(self._rail)
+        columns.addWidget(self._rail)
         self._divider = QFrame()
         self._divider.setAutoFillBackground(True)
-        layout.addWidget(self._divider)
+        columns.addWidget(self._divider)
         self.stack = QStackedWidget()
-        layout.addWidget(self.stack, 1)
+        columns.addWidget(self.stack, 1)
 
         self.pages: list[SettingsPage] = []
         self._items = []
@@ -77,6 +85,10 @@ class SettingsWindow(DrarchyWindow):
             self.sidebar.add_group(group)
             for page_class in page_classes:
                 page = page_class(app, self.state)
+                if isinstance(page, AppearancePage):
+                    page.theme_pending_changed.connect(self._unsaved_changes.setVisible)
+                    self._unsaved_changes.apply_requested.connect(page.apply_pending_theme)
+                    self._unsaved_changes.discard_requested.connect(page.discard_pending_theme)
                 self.pages.append(page)
                 index = self.stack.addWidget(page)
                 item = self.sidebar.add_item(page.title.replace("&", "&&"), icon=page.icon)

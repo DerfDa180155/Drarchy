@@ -17,6 +17,7 @@ from .widgets import (
     DrarchySidebarItem,
     DrarchySlider,
     DrarchySwitch,
+    DrarchyUnsavedChangesBar,
 )
 from .window import DrarchyWindow
 
@@ -35,6 +36,7 @@ __all__ = [
     "DrarchySidebarItem",
     "DrarchySlider",
     "DrarchySwitch",
+    "DrarchyUnsavedChangesBar",
     "DrarchyWindow",
     "QtTheme",
     "get_icon",
